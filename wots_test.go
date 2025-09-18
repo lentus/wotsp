@@ -38,13 +38,39 @@ func TestGenPublicKey(t *testing.T) {
 // TestSign verifies the signing algorithm by comparing the resulting signature
 // to a signature obtained from the reference implementation of RFC 8391.
 func TestSign(t *testing.T) {
-	var opts Opts
-	opts.Mode = W16 // explicit, in case the default ever changes
+	testCases := []struct {
+		name     string
+		mode     Mode
+		expected []byte
+	}{
+		{
+			name:     "W4",
+			mode:     W4,
+			expected: testdata.SignatureW4,
+		},
+		{
+			name:     "W16",
+			mode:     W16,
+			expected: testdata.Signature,
+		},
+		{
+			name:     "W256",
+			mode:     W256,
+			expected: testdata.SignatureW256,
+		},
+	}
 
-	signature := Sign(testdata.Message, testdata.Seed, testdata.PubSeed, opts)
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			var opts Opts
+			opts.Mode = tc.mode
 
-	if !bytes.Equal(signature, testdata.Signature) {
-		t.Error("Wrong signature")
+			signature := Sign(testdata.Message, testdata.Seed, testdata.PubSeed, opts)
+
+			if !bytes.Equal(signature, tc.expected) {
+				t.Error("Wrong signature")
+			}
+		})
 	}
 }
 
