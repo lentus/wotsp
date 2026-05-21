@@ -178,7 +178,7 @@ func (h *hasher) checksum(msg []uint8) []uint8 {
 	for i := 0; i < l1; i++ {
 		csum += uint32(uint8(w-1) - msg[i])
 	}
-	csum <<= 8 - ((uint(l2) * logW) % 8)
+	csum <<= (8 - ((uint(l2) * logW) % 8)) % 8
 
 	// Length of the checksum is (l2*logw + 7) / 8
 	csumBytes := make([]byte, 2)
